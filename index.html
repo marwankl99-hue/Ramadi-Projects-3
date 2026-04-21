@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="theme-color" content="#060d1f">
+<title>دليل مشاريع الرمادي</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --c0: #060d1f;
+  --c1: #0b1530;
+  --c2: #0f1e42;
+  --c3: #162550;
+  --accent: #00d4ff;
+  --accent2: #0090cc;
+  --gold: #f0b429;
+  --green: #00e676;
+  --red: #ff5252;
+  --orange: #ffab40;
+  --text: #e8f4fd;
+  --muted: #6b8aad;
+  --r: 16px;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  height: 100%;
+  font-family: 'Cairo', sans-serif;
+  background: var(--c0);
+  color: var(--text);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ─── CANVAS BG ─── */
+#bgCanvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  opacity: 0.6;
+}
+
+/* ─── LAYOUT ─── */
+.app {
+  position: relative;
+  z-index: 1;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: clamp(24px, 5vw, 60px) clamp(16px, 4vw, 40px) 40px;
+}
+
+/* ─── HEADER ─── */
+.header {
+  text-align: center;
+  margin-bottom: clamp(32px, 6vw, 56px);
+  animation: riseIn 0.8s cubic-bezier(.22,1,.36,1) both;
+}
+
+.logo-wrap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: clamp(56px, 10vw, 72px);
+  height: clamp(56px, 10vw, 72px);
+  border-radius: 20px;
+  background: linear-gradient(135deg, var(--accent2), var(--accent));
+  margin-bottom: 18px;
+  box-shadow: 0 0 40px rgba(0,212,255,0.35);
+}
+
+.logo-wrap svg { width: 55%; height: 55%; fill: #fff; }
+
+.header h1 {
+  font-size: clamp(22px, 5vw, 42px);
+  font-weight: 900;
+  letter-spacing: -0.5px;
+  line-height: 1.2;
+  background: linear-gradient(90deg, #fff 0%, var(--accent) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: 10px;
+}
+
+.header p {
+  font-size: clamp(13px, 2.5vw, 16px);
+  color: var(--muted);
+  font-weight: 400;
+}
+
+/* ─── SEARCH CARD ─── */
+.search-card {
+  width: 100%;
+  max-width: 620px;
+  background: rgba(15, 30, 66, 0.7);
+  border: 1px solid rgba(0,212,255,0.15);
+  border-radius: 24px;
+  padding: clamp(20px, 4vw, 32px);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  box-shadow: 0 24px 80px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.05);
+  animation: riseIn 0.9s cubic-bezier(.22,1,.36,1) 0.1s both;
+}
+
+/* ─── INPUT ROW ─── */
+.input-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: rgba(6, 13, 31, 0.6);
+  border: 1px solid rgba(0,212,255,0.2);
+  border-radius: 16px;
+  padding: 6px 6px 6px 14px;
+  transition: border-color 0.3s, box-shadow 0.3s;
+}
+
+.input-row:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(0,212,255,0.12);
+}
+
+.search-icon-wrap {
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.search-icon-wrap svg { width: 18px; height: 18px; fill: currentColor; }
+
+#searchInput {
+  flex: 1;
+  background: transparent;
+  border: none;
+  outline: none;
+  font-family: 'Cairo', sans-serif;
+  font-size: clamp(15px, 3vw, 18px);
+  font-weight: 600;
+  color: var(--text);
+  direction: rtl;
+  min-width: 0;
+}
+
+#searchInput::placeholder { color: var(--muted); font-weight: 400; }
+
+/* ─── MIC BUTTON ─── */
+.mic-btn {
+  flex-shrink: 0;
+  width: clamp(44px, 8vw, 52px);
+  height: clamp(44px, 8vw, 52px);
+  border-radius: 12px;
+  border: none;
+  background: linear-gradient(135deg, var(--accent2), var(--accent));
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.2s, box-shadow 0.2s;
+  box-shadow: 0 4px 20px rgba(0,212,255,0.3);
+  position: relative;
+  overflow: hidden;
+}
+
+.mic-btn::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(255,255,255,0.15);
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.mic-btn:hover { transform: scale(1.05); box-shadow: 0 6px 28px rgba(0,212,255,0.45); }
+.mic-btn:hover::before { opacity: 1; }
+.mic-btn:active { transform: scale(0.95); }
+
+.mic-btn svg { width: 20px; height: 20px; fill: #fff; z-index: 1; }
+
+.mic-btn.listening {
+  background: linear-gradient(135deg, #c0392b, #e74c3c);
+  box-shadow: 0 4px 20px rgba(231,76,60,0.5);
+  animation: micPulse 1.2s ease-in-out infinite;
+}
+
+@keyframes micPulse {
+  0%, 100% { box-shadow: 0 4px 20px rgba(231,76,60,0.4); }
+  50% { box-shadow: 0 4px 40px rgba(231,76,60,0.8), 0 0 0 8px rgba(231,76,60,0.15); }
+}
+
+/* ─── VOICE STATUS ─── */
+.voice-status {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 14px;
+  padding: 10px 14px;
+  background: rgba(231,76,60,0.1);
+  border: 1px solid rgba(231,76,60,0.25);
+  border-radius: 12px;
+  font-size: 13px;
+  color: #ff7675;
+  opacity: 0;
+  transform: translateY(-6px);
+  transition: opacity 0.3s, transform 0.3s;
+  pointer-events: none;
+}
+
+.voice-status.show { opacity: 1; transform: translateY(0); }
+
+.waves { display: flex; gap: 3px; align-items: center; }
+.wave { width: 3px; border-radius: 3px; background: #e74c3c; animation: wv 0.9s ease-in-out infinite; }
+.wave:nth-child(1) { height: 8px; }
+.wave:nth-child(2) { height: 14px; animation-delay: 0.15s; }
+.wave:nth-child(3) { height: 10px; animation-delay: 0.3s; }
+.wave:nth-child(4) { height: 16px; animation-delay: 0.45s; }
+.wave:nth-child(5) { height: 8px; animation-delay: 0.6s; }
+
+@keyframes wv {
+  0%, 100% { transform: scaleY(0.5); opacity: 0.5; }
+  50% { transform: scaleY(1); opacity: 1; }
+}
+
+/* ─── RESULT AREA ─── */
+.result-area {
+  width: 100%;
+  max-width: 620px;
+  margin-top: 20px;
+}
+
+/* ─── SINGLE RESULT ─── */
+.result-card {
+  background: rgba(15, 30, 66, 0.75);
+  border: 1px solid rgba(0,212,255,0.2);
+  border-radius: 20px;
+  padding: clamp(20px, 4vw, 28px);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  animation: cardIn 0.4s cubic-bezier(.22,1,.36,1) both;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+}
+
+@keyframes cardIn {
+  from { opacity: 0; transform: translateY(20px) scale(0.97); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.rc-top {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.rc-icon {
+  width: clamp(44px, 8vw, 52px);
+  height: clamp(44px, 8vw, 52px);
+  border-radius: 14px;
+  background: linear-gradient(135deg, rgba(0,144,204,0.3), rgba(0,212,255,0.15));
+  border: 1px solid rgba(0,212,255,0.25);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.rc-icon svg { width: 22px; height: 22px; fill: var(--accent); }
+
+.rc-info { flex: 1; min-width: 0; }
+
+.rc-name {
+  font-size: clamp(16px, 3.5vw, 20px);
+  font-weight: 700;
+  color: #fff;
+  line-height: 1.35;
+  margin-bottom: 8px;
+}
+
+.badges { display: flex; gap: 6px; flex-wrap: wrap; }
+
+.badge {
+  font-size: clamp(10px, 2vw, 12px);
+  padding: 3px 10px;
+  border-radius: 100px;
+  font-weight: 600;
+  border: 1px solid transparent;
+}
+
+.badge-blue { background: rgba(0,212,255,0.1); border-color: rgba(0,212,255,0.3); color: var(--accent); }
+.badge-green { background: rgba(0,230,118,0.1); border-color: rgba(0,230,118,0.3); color: var(--green); }
+.badge-red { background: rgba(255,82,82,0.1); border-color: rgba(255,82,82,0.3); color: var(--red); }
+.badge-orange { background: rgba(255,171,64,0.1); border-color: rgba(255,171,64,0.3); color: var(--orange); }
+
+/* ─── SEPARATOR ─── */
+.sep {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(0,212,255,0.2), transparent);
+  margin: 18px 0;
+}
+
+/* ─── NAV LABEL ─── */
+.nav-label {
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+/* ─── NAV BUTTONS ─── */
+.nav-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.nav-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: clamp(12px, 3vw, 16px);
+  border-radius: 14px;
+  text-decoration: none;
+  font-family: 'Cairo', sans-serif;
+  font-size: clamp(13px, 2.5vw, 15px);
+  font-weight: 700;
+  border: 1px solid transparent;
+  transition: transform 0.2s, box-shadow 0.2s, background 0.2s;
+  cursor: pointer;
+}
+
+.nav-btn:active { transform: scale(0.96); }
+
+.btn-google {
+  background: linear-gradient(135deg, rgba(66,133,244,0.15), rgba(66,133,244,0.08));
+  border-color: rgba(66,133,244,0.35);
+  color: #74a9ff;
+}
+
+.btn-google:hover {
+  background: linear-gradient(135deg, rgba(66,133,244,0.3), rgba(66,133,244,0.15));
+  box-shadow: 0 8px 24px rgba(66,133,244,0.25);
+  transform: translateY(-2px);
+}
+
+.btn-waze {
+  background: linear-gradient(135deg, rgba(53,196,239,0.15), rgba(53,196,239,0.08));
+  border-color: rgba(53,196,239,0.35);
+  color: #5dd5f0;
+}
+
+.btn-waze:hover {
+  background: linear-gradient(135deg, rgba(53,196,239,0.3), rgba(53,196,239,0.15));
+  box-shadow: 0 8px 24px rgba(53,196,239,0.25);
+  transform: translateY(-2px);
+}
+
+.nav-btn svg { width: 18px; height: 18px; flex-shrink: 0; }
+
+/* ─── MULTI RESULTS ─── */
+.multi-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.multi-title {
+  font-size: clamp(13px, 2.5vw, 15px);
+  font-weight: 700;
+  color: var(--text);
+}
+
+.count-badge {
+  background: rgba(0,212,255,0.12);
+  border: 1px solid rgba(0,212,255,0.25);
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 100px;
+}
+
+.multi-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: min(360px, 50dvh);
+  overflow-y: auto;
+  padding-left: 4px;
+}
+
+.multi-list::-webkit-scrollbar { width: 4px; }
+.multi-list::-webkit-scrollbar-track { background: transparent; }
+.multi-list::-webkit-scrollbar-thumb { background: rgba(0,212,255,0.2); border-radius: 2px; }
+
+.multi-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: clamp(12px, 3vw, 16px);
+  background: rgba(6,13,31,0.5);
+  border: 1px solid rgba(255,255,255,0.06);
+  border-radius: 14px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.multi-item:hover {
+  background: rgba(0,212,255,0.08);
+  border-color: rgba(0,212,255,0.25);
+  transform: translateX(-3px);
+}
+
+.multi-item:active { transform: scale(0.98); }
+
+.mi-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.mi-info { flex: 1; min-width: 0; }
+
+.mi-name {
+  font-size: clamp(13px, 2.5vw, 15px);
+  font-weight: 600;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mi-type { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+.mi-arrow {
+  color: var(--muted);
+  font-size: 14px;
+  flex-shrink: 0;
+  transition: color 0.2s, transform 0.2s;
+}
+
+.multi-item:hover .mi-arrow { color: var(--accent); transform: translateX(-4px); }
+
+/* ─── EMPTY / NO RESULTS ─── */
+.no-results {
+  text-align: center;
+  padding: clamp(30px, 6vw, 50px) 20px;
+  color: var(--muted);
+}
+
+.no-results-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.08);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 16px;
+}
+
+.no-results-icon svg { width: 24px; height: 24px; fill: var(--muted); }
+.no-results h3 { font-size: 16px; font-weight: 700; color: var(--text); margin-bottom: 6px; }
+.no-results p { font-size: 13px; }
+
+/* ─── HIGHLIGHT ─── */
+mark {
+  background: rgba(240,180,41,0.25);
+  color: var(--gold);
+  border-radius: 3px;
+  padding: 0 2px;
+  font-style: normal;
+}
+
+/* ─── ENTER ANIMATION ─── */
+@keyframes riseIn {
+  from { opacity: 0; transform: translateY(30px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ─── FOOTER ─── */
+.footer {
+  margin-top: auto;
+  padding-top: 40px;
+  text-align: center;
+  font-size: 12px;
+  color: rgba(107,138,173,0.5);
+}
+
+/* ─── RESPONSIVE TWEAKS ─── */
+@media (max-width: 400px) {
+  .nav-grid { grid-template-columns: 1fr; }
+}
+
+@media (min-width: 768px) {
+  .multi-list { max-height: 400px; }
+}
+</style>
+</head>
+<body>
+
+<canvas id="bgCanvas"></canvas>
+
+<div class="app">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="logo-wrap">
+      <svg viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
+    </div>
+    <h1>دليل مشاريع الرمادي</h1>
+    <p>ابحث بالكتابة أو الصوت — توجّه بنقرة واحدة</p>
+  </div>
+
+  <!-- SEARCH CARD -->
+  <div class="search-card">
+    <div class="input-row">
+      <div class="search-icon-wrap">
+        <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+      </div>
+      <input id="searchInput" type="text" placeholder="اكتب اسم المشروع أو المجمع..." autocomplete="off" dir="rtl">
+      <button class="mic-btn" id="micBtn">
+        <svg id="micIcon" viewBox="0 0 24 24"><path d="M12 1a4 4 0 0 1 4 4v7a4 4 0 0 1-8 0V5a4 4 0 0 1 4-4zm-6 11a6 6 0 0 0 12 0h2a8 8 0 0 1-7 7.93V22h-2v-2.07A8 8 0 0 1 4 12z"/></svg>
+      </button>
+    </div>
+
+    <div class="voice-status" id="voiceStatus">
+      <div class="waves">
+        <div class="wave"></div><div class="wave"></div><div class="wave"></div>
+        <div class="wave"></div><div class="wave"></div>
+      </div>
+      <span>جارٍ الاستماع... تحدث الآن</span>
+    </div>
+  </div>
+
+  <!-- RESULTS -->
+  <div class="result-area" id="resultArea"></div>
+
+  <div class="footer">وحدة التخطيط والمتابعة · الرمادي</div>
+</div>
+
+<script>
+/* ─── ANIMATED BACKGROUND ─── */
+(function(){
+  const canvas = document.getElementById('bgCanvas');
+  const ctx = canvas.getContext('2d');
+  let W, H, particles = [];
+
+  function resize(){
+    W = canvas.width = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+  }
+
+  function Particle(){
+    this.reset = function(){
+      this.x = Math.random() * W;
+      this.y = Math.random() * H;
+      this.r = Math.random() * 1.5 + 0.3;
+      this.vx = (Math.random() - 0.5) * 0.3;
+      this.vy = (Math.random() - 0.5) * 0.3;
+      this.o = Math.random() * 0.5 + 0.1;
+    };
+    this.reset();
+    this.update = function(){
+      this.x += this.vx; this.y += this.vy;
+      if(this.x<0||this.x>W||this.y<0||this.y>H) this.reset();
+    };
+    this.draw = function(){
+      ctx.beginPath();
+      ctx.arc(this.x, this.y, this.r, 0, Math.PI*2);
+      ctx.fillStyle = `rgba(0,200,255,${this.o})`;
+      ctx.fill();
+    };
+  }
+
+  resize();
+  for(let i=0; i<120; i++) particles.push(new Particle());
+
+  // Grid lines
+  function drawGrid(){
+    ctx.clearRect(0,0,W,H);
+    // Radial glow
+    const g = ctx.createRadialGradient(W*0.5, H*0.35, 0, W*0.5, H*0.35, W*0.6);
+    g.addColorStop(0,'rgba(0,80,160,0.18)');
+    g.addColorStop(1,'rgba(0,0,0,0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0,0,W,H);
+
+    // Subtle grid
+    ctx.strokeStyle = 'rgba(0,150,220,0.04)';
+    ctx.lineWidth = 1;
+    const gs = 80;
+    for(let x=0; x<W; x+=gs){ ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,H); ctx.stroke(); }
+    for(let y=0; y<H; y+=gs){ ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(W,y); ctx.stroke(); }
+
+    // Diagonal accent line
+    ctx.save();
+    ctx.strokeStyle = 'rgba(0,212,255,0.06)';
+    ctx.lineWidth = 60;
+    ctx.beginPath(); ctx.moveTo(-100, H*0.3); ctx.lineTo(W+100, H*0.7); ctx.stroke();
+    ctx.restore();
+
+    particles.forEach(p=>{ p.update(); p.draw(); });
+  }
+
+  function loop(){ drawGrid(); requestAnimationFrame(loop); }
+  window.addEventListener('resize', resize);
+  loop();
+})();
+
+/* ─── DATA (124 entries from PDF — all resolvable coordinates included) ─── */
+const PROJECTS = [
+  /* 1  */ {n:"مشروع ماء الرمادي الكبير",lat:33.436005,lon:43.281769,t:"مشروع",s:"يعمل"},
+  /* 2  */ {n:"مشروع المجمع الحكومي",lat:33.435957,lon:43.156353,t:"مشروع",s:"يعمل"},
+  /* 3  */ {n:"مشروع ماء الرمادي - الصوفية",lat:33.437993,lon:43.273584,t:"مشروع",s:"يعمل"},
+  /* 4  */ {n:"مشروع ماء الجزيرة",lat:33.458962,lon:43.259801,t:"مشروع",s:"يعمل"},
+  /* 5  */ {n:"مجمعات ماء ال5 كيلو",lat:33.420024,lon:43.232373,t:"مجمع",s:"قيد التنفيذ"},
+  /* 6  */ {n:"مجمعات ماء ال7 كيلو",lat:33.408845,lon:43.198405,t:"مجمع",s:"يعمل"},
+  /* 7  */ {n:"مشروع ماء قصر العدالة",lat:33.438731,lon:43.263074,t:"مشروع",s:"يعمل"},
+  /* 8  */ {n:"مجمعات ماء الطاش",lat:33.369565,lon:43.279309,t:"مجمع",s:"يعمل"},
+  /* 9  */ {n:"مشروع ماء دفع وسحب السكك",lat:33.408233,lon:43.215407,t:"مشروع",s:"يعمل"},
+  /* 10 */ {n:"مجمعات ماء البوفراج",lat:33.442481,lon:43.270477,t:"مجمع",s:"يعمل"},
+  /* 11 */ {n:"مجمع ماء الشراع الابيض",lat:33.438145,lon:43.257081,t:"مجمع",s:"يعمل"},
+  /* 12 */ {n:"مشروع ماء مجمع الدلة السكني",lat:33.435319,lon:43.342082,t:"مجمع",s:"يعمل"},
+  /* 13 */ {n:"البوذياب القصر",lat:33.444430,lon:43.259673,t:"مجمع",s:"يعمل"},
+  /* 14 */ {n:"الجنابيين",lat:33.468205,lon:43.256706,t:"مجمع",s:"يعمل"},
+  /* 15 */ {n:"الحويجة",lat:33.472310,lon:43.250551,t:"مجمع",s:"يعمل"},
+  /* 16 */ {n:"البوشعبان1 قرب مدرسة سمية",lat:33.475222,lon:43.247743,t:"مجمع",s:"يعمل"},
+  /* 17 */ {n:"البوذياب1/البوغضبان",lat:33.475279,lon:43.247944,t:"مجمع",s:"يعمل"},
+  /* 18 */ {n:"البوشعبان2",lat:33.475902,lon:43.244589,t:"مجمع",s:"يعمل"},
+  /* 19 */ {n:"البورثيع",lat:33.475813,lon:43.244762,t:"مجمع",s:"يعمل"},
+  /* 20 */ {n:"البو علي الجاسم الثاني",lat:33.476856,lon:43.241854,t:"مجمع",s:"يعمل"},
+  /* 21 */ {n:"البو عجاج",lat:33.506412,lon:43.189358,t:"مجمع",s:"يعمل"},
+  /* 22 */ {n:"البوعساف1/النفاطة 1",lat:33.517135,lon:43.177957,t:"مجمع",s:"يعمل"},
+  /* 23 */ {n:"البوعساف 2/النفاطة 2",lat:33.523018,lon:43.163718,t:"مجمع",s:"يعمل"},
+  /* 24 */ {n:"البوعساف3/النفاطة3",lat:33.524323,lon:43.141652,t:"مجمع",s:"يعمل"},
+  /* 25 */ {n:"الطرابشة1",lat:33.528388,lon:43.114504,t:"مجمع",s:"يعمل"},
+  /* 26 */ {n:"الطرابشة2",lat:33.529834,lon:43.106970,t:"مجمع",s:"يعمل"},
+  /* 27 */ {n:"البوكنعان",lat:33.414963,lon:43.311013,t:"مجمع",s:"يعمل"},
+  /* 28 */ {n:"البوريشة1",lat:33.473469,lon:43.226984,t:"مجمع",s:"متوقف"},
+  /* 29 */ {n:"البوريشة3",lat:33.468689,lon:43.240287,t:"مجمع",s:"يعمل"},
+  /* 30 */ {n:"البوجليب1",lat:33.479154,lon:43.212049,t:"مجمع",s:"يعمل"},
+  /* 31 */ {n:"البوجليب2",lat:33.479967,lon:43.211435,t:"مجمع",s:"متوقف"},
+  /* 32 */ {n:"البوجليب/البوبطين",lat:33.479824,lon:43.207018,t:"مجمع",s:"يعمل"},
+  /* 33 */ {n:"العدنان",lat:33.480813,lon:43.205092,t:"مجمع",s:"يعمل"},
+  /* 34 */ {n:"البوخالد",lat:33.483346,lon:43.200141,t:"مجمع",s:"يعمل"},
+  /* 35 */ {n:"المداليس",lat:33.482327,lon:43.203099,t:"مجمع",s:"يعمل"},
+  /* 36 */ {n:"زنكورة1",lat:33.484347,lon:43.199299,t:"مجمع",s:"يعمل"},
+  /* 37 */ {n:"زنكورة3/المفرق",lat:33.490970,lon:43.190691,t:"مجمع",s:"يعمل"},
+  /* 38 */ {n:"زنكورة4/حاتم النوار",lat:33.501021,lon:43.175933,t:"مجمع",s:"يعمل"},
+  /* 39 */ {n:"زنكورة5/ستار عسكر",lat:33.507047,lon:43.167332,t:"مجمع",s:"يعمل"},
+  /* 40 */ {n:"زنكورة6/الحلابسة",lat:33.508127,lon:43.165591,t:"مجمع",s:"يعمل"},
+  /* 41 */ {n:"زنكورة7",lat:33.512983,lon:43.153737,t:"مجمع",s:"يعمل"},
+  /* 42 */ {n:"زنكورة8",lat:33.513696,lon:43.151614,t:"مجمع",s:"يعمل"},
+  /* 43 */ {n:"زنكورة9",lat:33.515452,lon:43.141757,t:"مجمع",s:"يعمل"},
+  /* 44 */ {n:"زنكورة10",lat:33.518802,lon:43.124680,t:"مجمع",s:"يعمل"},
+  /* 45 */ {n:"القطنية",lat:33.516696,lon:43.085252,t:"مجمع",s:"يعمل"},
+  /* 46 */ {n:"الامام ويس1/الجديد",lat:33.508807,lon:43.085708,t:"مجمع",s:"يعمل"},
+  /* 47 */ {n:"الامام ويس2/القديم",lat:33.495869,lon:43.077246,t:"مجمع",s:"متوقف"},
+  /* 48 */ {n:"الدوار1/علي الصالح",lat:33.498994,lon:43.080604,t:"مجمع",s:"يعمل"},
+  /* 49 */ {n:"الدوار2/القرية العصرية",lat:33.485742,lon:43.074062,t:"مجمع",s:"يعمل"},
+  /* 50 */ {n:"الدوار3/عبدالصالح",lat:33.481249,lon:43.063401,t:"مجمع",s:"يعمل"},
+  /* 51 */ {n:"اليونسيف القديم",lat:33.464431,lon:43.049678,t:"مجمع",s:"يعمل"},
+  /* 52 */ {n:"الجبور",lat:33.497349,lon:43.045142,t:"مجمع",s:"يعمل"},
+  /* 53 */ {n:"زويغير1/التأخي",lat:33.507471,lon:43.041954,t:"مجمع",s:"يعمل"},
+  /* 54 */ {n:"زويغير2",lat:33.525074,lon:43.028316,t:"مجمع",s:"يعمل"},
+  /* 55 */ {n:"ابوطيبان/البوسودة",lat:33.525965,lon:43.013573,t:"مجمع",s:"يعمل"},
+  /* 56 */ {n:"ابوطيبان/ الجري",lat:33.520897,lon:42.992624,t:"مجمع",s:"يعمل"},
+  /* 57 */ {n:"ابوطيبان/حمدالله",lat:33.521339,lon:42.989850,t:"مجمع",s:"يعمل"},
+  /* 58 */ {n:"الجرايشي",lat:33.428070,lon:43.262060,t:"مجمع",s:"يعمل"},
+  /* 59 */ {n:"الحميدية/البوخربيط",lat:33.218600,lon:43.711080,t:"مجمع",s:"يعمل"},
+  /* 60 */ {n:"البوجبر",lat:33.463258,lon:43.359869,t:"مجمع",s:"يعمل"},
+  /* 61 */ {n:"البوخليفة البوغانم",lat:33.442281,lon:43.358874,t:"مجمع",s:"يعمل"},
+  /* 62 */ {n:"البوخليفة",lat:33.444078,lon:43.354024,t:"مجمع",s:"يعمل"},
+  /* 63 */ {n:"البو زغيب",lat:33.454698,lon:43.425969,t:"مجمع",s:"يعمل"},
+  /* 64 */ {n:"البوسودة رقم(1)",lat:33.462782,lon:43.339505,t:"مجمع",s:"يعمل"},
+  /* 65 */ {n:"البوشاروك",lat:33.448708,lon:43.383696,t:"مجمع",s:"يعمل"},
+  /* 66 */ {n:"البوشبيل",lat:33.442635,lon:43.398479,t:"مجمع",s:"يعمل"},
+  /* 67 */ {n:"البوصالح الحمد",lat:33.441549,lon:43.398547,t:"مجمع",s:"يعمل"},
+  /* 68 */ {n:"البوصعب والبوحربي",lat:33.444418,lon:43.434624,t:"مجمع",s:"يعمل"},
+  /* 69 */ {n:"البوصميدع",lat:33.444825,lon:43.385397,t:"مجمع",s:"يعمل"},
+  /* 70 */ {n:"البوعبيد1",lat:33.464151,lon:43.408067,t:"مجمع",s:"يعمل"},
+  /* 71 */ {n:"البوعبيد2",lat:33.464542,lon:43.415386,t:"مجمع",s:"يعمل"},
+  /* 72 */ {n:"البوعبيد3",lat:33.457556,lon:43.428040,t:"مجمع",s:"يعمل"},
+  /* 73 */ {n:"البوعبيد4",lat:33.457875,lon:43.431850,t:"مجمع",s:"يعمل"},
+  /* 74 */ {n:"البوعبيد5",lat:33.451733,lon:43.436415,t:"مجمع",s:"يعمل"},
+  /* 75 */ {n:"البوعجور",lat:33.446673,lon:43.401153,t:"مجمع",s:"يعمل"},
+  /* 76 */ {n:"البوعيثة1",lat:33.453494,lon:43.323165,t:"مجمع",s:"يعمل"},
+  /* 77 */ {n:"البوعيثة2",lat:33.463438,lon:43.332982,t:"مجمع",s:"يعمل"},
+  /* 78 */ {n:"البوعيثة3",lat:33.473160,lon:43.340755,t:"مجمع",s:"يعمل"},
+  /* 79 */ {n:"البوعيثة4",lat:33.473550,lon:43.356109,t:"مجمع",s:"يعمل"},
+  /* 80 */ {n:"البوعيثة5",lat:33.467366,lon:43.365244,t:"مجمع",s:"يعمل"},
+  /* 81 */ {n:"البوعيثة6",lat:33.461992,lon:43.374595,t:"مجمع",s:"يعمل"},
+  /* 82 */ {n:"البومخيبر",lat:33.457944,lon:43.335036,t:"مجمع",s:"يعمل"},
+  /* 83 */ {n:"البومحل رقم(1)",lat:33.467663,lon:43.355712,t:"مجمع",s:"يعمل"},
+  /* 84 */ {n:"البومحل رقم(2)",lat:33.466516,lon:43.356713,t:"مجمع",s:"يعمل"},
+  /* 85 */ {n:"المحاميص",lat:33.460770,lon:43.410523,t:"مجمع",s:"يعمل"},
+  /* 86 */ {n:"جويبة / البوخطيب 1",lat:33.439950,lon:43.390335,t:"مجمع",s:"يعمل"},
+  /* 87 */ {n:"البوفراج1",lat:33.443803,lon:43.288117,t:"مجمع",s:"يعمل"},
+  /* 88 */ {n:"البوفراج2",lat:33.441419,lon:43.291517,t:"مجمع",s:"يعمل"},
+  /* 89 */ {n:"البوفراج3",lat:33.442108,lon:43.294117,t:"مجمع",s:"يعمل"},
+  /* 90 */ {n:"البوفراج4",lat:33.443564,lon:43.309790,t:"مجمع",s:"يعمل"},
+  /* 91 */ {n:"البوفراج5",lat:33.444735,lon:43.317620,t:"مجمع",s:"متوقف"},
+  /* 92 */ {n:"الحامضية رقم(1)",lat:33.446982,lon:43.319155,t:"مجمع",s:"يعمل"},
+  /* 93 */ {n:"الحامضية رقم(3)",lat:33.458611,lon:43.400351,t:"مجمع",s:"يعمل"},
+  /* 94 */ {n:"البوغانم",lat:33.463306,lon:43.360056,t:"مجمع",s:"يعمل"},
+  /* 95 */ {n:"السجارية",lat:33.441919,lon:43.384523,t:"مجمع",s:"يعمل"},
+  /* 96 */ {n:"السورة- البوهزيم",lat:33.433909,lon:43.367233,t:"مجمع",s:"يعمل"},
+  /* 97 */ {n:"البوعفتان الناصر رقم(1)",lat:33.449915,lon:43.423446,t:"مجمع",s:"متوقف"},
+  /* 98 */ {n:"البو عفتان الناصر رقم(2)",lat:33.451377,lon:43.429239,t:"مجمع",s:"يعمل"},
+  /* 99 */ {n:"زوية القديم",lat:33.451733,lon:43.436415,t:"مجمع",s:"يعمل"},
+  /* 100*/ {n:"الامام ويس الجديد/سيد صادق",lat:33.520114,lon:43.118923,t:"مجمع",s:"يعمل"},
+  /* 101*/ {n:"جويبة/البوطه",lat:33.443391,lon:43.435277,t:"مجمع",s:"يعمل"},
+  /* 102*/ {n:"البوسحل والبو صكر",lat:33.455194,lon:43.376944,t:"مجمع",s:"يعمل"},
+  /* 110*/ {n:"البوفراج السادس",lat:33.447391,lon:43.318957,t:"مجمع",s:"يعمل"},
+  /* 118*/ {n:"وحدة تحلية الطراح",lat:33.619850,lon:43.509460,t:"وحدة تحلية",s:"متوقف"},
+  /* 119*/ {n:"وحدة تحلية البوسودة",lat:33.462072,lon:43.374540,t:"وحدة تحلية",s:"يعمل"},
+  /* 120*/ {n:"وحدة تحلية البوشعبان",lat:33.462072,lon:43.374540,t:"وحدة تحلية",s:"يعمل"},
+  /* 122*/ {n:"التوسع السكاني",lat:33.457272,lon:43.252712,t:"مجمع",s:"يعمل"}
+];
+
+/* ─── HELPERS ─── */
+function statusColor(s){
+  if(s==='يعمل') return '#00e676';
+  if(s==='متوقف') return '#ff5252';
+  return '#ffab40';
+}
+
+function statusClass(s){
+  if(s==='يعمل') return 'badge-green';
+  if(s==='متوقف') return 'badge-red';
+  return 'badge-orange';
+}
+
+function hi(text, q){
+  if(!q) return text;
+  const re = new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'g');
+  return text.replace(re, m=>`<mark>${m}</mark>`);
+}
+
+/* ─── RENDER SINGLE ─── */
+function renderOne(p){
+  const gurl = `https://www.google.com/maps?q=${p.lat},${p.lon}`;
+  const wurl = `https://waze.com/ul?ll=${p.lat},${p.lon}&navigate=yes`;
+  document.getElementById('resultArea').innerHTML = `
+  <div class="result-card">
+    <div class="rc-top">
+      <div class="rc-icon">
+        <svg viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
+      </div>
+      <div class="rc-info">
+        <div class="rc-name">${p.n}</div>
+        <div class="badges">
+          <span class="badge badge-blue">${p.t}</span>
+          <span class="badge ${statusClass(p.s)}">${p.s}</span>
+        </div>
+      </div>
+    </div>
+    <div class="sep"></div>
+    <div class="nav-label">اختر تطبيق الملاحة</div>
+    <div class="nav-grid">
+      <a class="nav-btn btn-google" href="${gurl}" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.28 10.55c.13.72.2 1.47.2 2.25 0 5.94-3.98 10.16-10 10.16A10.25 10.25 0 0 1 .23 12.5 10.25 10.25 0 0 1 10.48 2.25c2.76 0 5.08 1.02 6.87 2.68l-2.79 2.79C13.4 6.58 12.05 6 10.48 6 7.11 6 4.31 8.32 3.4 11.4H3.4c-.14.35-.21.72-.21 1.1s.07.75.21 1.1h0C4.31 16.68 7.11 19 10.48 19c1.82 0 3.36-.49 4.53-1.32a5.18 5.18 0 0 0 2.22-3.38H10.48v-3.75z"/></svg>
+        خرائط Google
+      </a>
+      <a class="nav-btn btn-waze" href="${wurl}" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.54 6.63C19.08 3.24 15.71 1 12 1 7.14 1 3.11 4.69 3.01 9.54c-.05 2.42.87 4.72 2.58 6.46L7 17.41V21l3.45-1.72 1.13.28c.14.03.28.05.42.05.28 0 .56-.04.84-.12l1.13-.34L17 21v-3.59l1.45-1.44A8.97 8.97 0 0 0 20.54 6.63zM12 13a4 4 0 1 1 0-8 4 4 0 0 1 0 8z"/></svg>
+        Waze
+      </a>
+    </div>
+  </div>`;
+}
+
+/* ─── RENDER MULTI ─── */
+function renderMany(list, q){
+  window._found = list;
+  document.getElementById('resultArea').innerHTML = `
+  <div class="result-card">
+    <div class="multi-header">
+      <div class="multi-title">اختر من النتائج</div>
+      <div class="count-badge">${list.length} نتيجة</div>
+    </div>
+    <div class="multi-list">
+      ${list.map((p,i)=>`
+        <div class="multi-item" onclick="pickProject(${i})">
+          <div class="mi-dot" style="background:${statusColor(p.s)}"></div>
+          <div class="mi-info">
+            <div class="mi-name">${hi(p.n, q)}</div>
+            <div class="mi-type">${p.t} &middot; ${p.s}</div>
+          </div>
+          <div class="mi-arrow">←</div>
+        </div>`).join('')}
+    </div>
+  </div>`;
+}
+
+window.pickProject = function(i){
+  const p = window._found[i];
+  document.getElementById('searchInput').value = p.n;
+  renderOne(p);
+};
+
+/* ─── SEARCH ─── */
+function doSearch(q){
+  const ra = document.getElementById('resultArea');
+  if(!q){ ra.innerHTML=''; return; }
+  const found = PROJECTS.filter(p=>p.n.includes(q)||p.t.includes(q));
+  if(!found.length){
+    ra.innerHTML=`
+    <div class="result-card no-results">
+      <div class="no-results-icon">
+        <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+      </div>
+      <h3>لا توجد نتائج</h3>
+      <p>جرّب كلمة بحث مختلفة</p>
+    </div>`;
+  } else if(found.length===1){
+    renderOne(found[0]);
+  } else {
+    renderMany(found, q);
+  }
+}
+
+document.getElementById('searchInput').addEventListener('input', e=>{
+  doSearch(e.target.value.trim());
+});
+
+/* ─── VOICE ─── */
+let rec=null, listening=false;
+
+function setupVoice(){
+  const SR = window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR) return null;
+  const r = new SR();
+  r.lang='ar-IQ'; r.continuous=false; r.interimResults=true;
+  r.onstart=()=>{
+    listening=true;
+    document.getElementById('micBtn').classList.add('listening');
+    document.getElementById('voiceStatus').classList.add('show');
+  };
+  r.onresult=e=>{
+    const t=Array.from(e.results).map(x=>x[0].transcript).join('');
+    document.getElementById('searchInput').value=t;
+    doSearch(t.trim());
+  };
+  r.onend=()=>{
+    listening=false;
+    document.getElementById('micBtn').classList.remove('listening');
+    document.getElementById('voiceStatus').classList.remove('show');
+  };
+  r.onerror=r.onend;
+  return r;
+}
+
+document.getElementById('micBtn').addEventListener('click',()=>{
+  if(!rec) rec=setupVoice();
+  if(!rec) return;
+  if(listening){ rec.stop(); }
+  else{
+    document.getElementById('searchInput').value='';
+    document.getElementById('resultArea').innerHTML='';
+    rec.start();
+  }
+});
+
+rec = setupVoice();
+</script>
+</body>
+</html>
